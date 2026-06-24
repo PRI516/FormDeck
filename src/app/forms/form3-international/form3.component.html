@@ -1,0 +1,356 @@
+<div class="page-wrapper">
+
+  <!-- SUCCESS STATE -->
+  <div *ngIf="submitSuccess" class="success-screen">
+    <div class="success-card">
+      <div class="success-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="24" fill="#10b981"/>
+          <path d="M14 24l8 8 12-14" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>Application Submitted!</h2>
+      <p>Thank you, <strong>{{ form.get('fullName')?.value }}</strong>. We've received your application for the International Remote Position and will review it shortly.</p>
+      <p class="success-note">A confirmation will be sent to <strong>{{ form.get('email')?.value }}</strong>.</p>
+      <button class="btn-secondary" (click)="resetForm()">Submit Another Application</button>
+    </div>
+  </div>
+
+  <!-- FORM STATE -->
+  <div *ngIf="!submitSuccess">
+    <header class="form-header">
+      <div class="header-inner">
+        <div class="header-badge">Application Form</div>
+        <h1>International Remote Position</h1>
+        <p>Complete all sections carefully. Fields marked <span class="req-star">*</span> are required.</p>
+      </div>
+    </header>
+
+    <main class="form-container">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- ── SECTION 1: PERSONAL DETAILS ── -->
+        <section class="form-section">
+          <div class="section-label">
+            <span class="section-num">01</span>
+            <div>
+              <h2>Personal Details</h2>
+              <p>Your basic contact information</p>
+            </div>
+          </div>
+
+          <div class="fields-grid">
+            <div class="field full" [class.has-error]="isInvalid('fullName')">
+              <label for="fullName">Full Name <span class="req-star">*</span></label>
+              <input id="fullName" type="text" formControlName="fullName" placeholder="As it appears on your passport" autocomplete="name">
+              <span class="field-error" *ngIf="isInvalid('fullName')">
+                <ng-container *ngIf="f['fullName'].errors?.['required']">Full name is required.</ng-container>
+                <ng-container *ngIf="f['fullName'].errors?.['minlength']">Minimum 2 characters.</ng-container>
+              </span>
+            </div>
+
+            <div class="field" [class.has-error]="isInvalid('email')">
+              <label for="email">Email Address <span class="req-star">*</span></label>
+              <input id="email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email">
+              <span class="field-error" *ngIf="isInvalid('email')">
+                <ng-container *ngIf="f['email'].errors?.['required']">Email is required.</ng-container>
+                <ng-container *ngIf="f['email'].errors?.['email']">Enter a valid email address.</ng-container>
+              </span>
+            </div>
+
+            <div class="field" [class.has-error]="isInvalid('mobile')">
+              <label for="mobile">Mobile Number <span class="req-star">*</span></label>
+              <input id="mobile" type="tel" formControlName="mobile" placeholder="+91 98765 43210" autocomplete="tel">
+              <span class="field-error" *ngIf="isInvalid('mobile')">
+                <ng-container *ngIf="f['mobile'].errors?.['required']">Mobile number is required.</ng-container>
+                <ng-container *ngIf="f['mobile'].errors?.['pattern']">Enter a valid phone number.</ng-container>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── SECTION 2: WORK AUTHORIZATION ── -->
+        <section class="form-section">
+          <div class="section-label">
+            <span class="section-num">02</span>
+            <div>
+              <h2>Work Authorization</h2>
+              <p>Your right to work in the target country</p>
+            </div>
+          </div>
+
+          <div class="fields-grid">
+            <div class="field full" [class.has-error]="isInvalid('hasWorkAuth')">
+              <label class="label-block">Do you currently hold a valid work authorization? <span class="req-star">*</span></label>
+              <div class="radio-group">
+                <label class="radio-option" [class.selected]="form.get('hasWorkAuth')?.value === 'yes'">
+                  <input type="radio" formControlName="hasWorkAuth" value="yes">
+                  <span class="radio-dot"></span>
+                  <span>Yes, I have work authorization</span>
+                </label>
+                <label class="radio-option" [class.selected]="form.get('hasWorkAuth')?.value === 'no'">
+                  <input type="radio" formControlName="hasWorkAuth" value="no">
+                  <span class="radio-dot"></span>
+                  <span>No, I do not have work authorization</span>
+                </label>
+              </div>
+              <span class="field-error" *ngIf="isInvalid('hasWorkAuth')">Please select an option.</span>
+            </div>
+
+            <!-- YES branch -->
+            <ng-container *ngIf="form.get('hasWorkAuth')?.value === 'yes'">
+              <div class="field conditional-block" [class.has-error]="isInvalid('workPermitNumber')">
+                <label for="workPermitNumber">Work Permit Number <span class="req-star">*</span></label>
+                <input id="workPermitNumber" type="text" formControlName="workPermitNumber" placeholder="e.g. WP-2024-XXXXXX">
+                <span class="field-error" *ngIf="isInvalid('workPermitNumber')">Work permit number is required.</span>
+              </div>
+
+              <div class="field conditional-block" [class.has-error]="isInvalid('permitExpiry')">
+                <label for="permitExpiry">Permit Expiry Date <span class="req-star">*</span></label>
+                <input id="permitExpiry" type="date" formControlName="permitExpiry">
+                <span class="field-error" *ngIf="isInvalid('permitExpiry')">Expiry date is required.</span>
+              </div>
+            </ng-container>
+
+            <!-- NO branch -->
+            <ng-container *ngIf="form.get('hasWorkAuth')?.value === 'no'">
+              <div class="field full conditional-block" [class.has-error]="isInvalid('sponsorshipRequired')">
+                <label class="label-block">Will you require visa sponsorship? <span class="req-star">*</span></label>
+                <div class="radio-group">
+                  <label class="radio-option" [class.selected]="form.get('sponsorshipRequired')?.value === 'yes'">
+                    <input type="radio" formControlName="sponsorshipRequired" value="yes">
+                    <span class="radio-dot"></span>
+                    <span>Yes, I require sponsorship</span>
+                  </label>
+                  <label class="radio-option" [class.selected]="form.get('sponsorshipRequired')?.value === 'no'">
+                    <input type="radio" formControlName="sponsorshipRequired" value="no">
+                    <span class="radio-dot"></span>
+                    <span>No, sponsorship not needed</span>
+                  </label>
+                </div>
+                <span class="field-error" *ngIf="isInvalid('sponsorshipRequired')">Please select an option.</span>
+              </div>
+            </ng-container>
+          </div>
+        </section>
+
+        <!-- ── SECTION 3: REMOTE WORK ── -->
+        <section class="form-section">
+          <div class="section-label">
+            <span class="section-num">03</span>
+            <div>
+              <h2>Remote Work Information</h2>
+              <p>Your home office setup and availability</p>
+            </div>
+          </div>
+
+          <div class="fields-grid">
+            <div class="field" [class.has-error]="isInvalid('internetSpeed')">
+              <label for="internetSpeed">Internet Speed <span class="req-star">*</span> <span class="label-hint">Mbps</span></label>
+              <input id="internetSpeed" type="number" formControlName="internetSpeed" placeholder="e.g. 100" min="1" max="10000">
+              <span class="field-error" *ngIf="isInvalid('internetSpeed')">
+                <ng-container *ngIf="f['internetSpeed'].errors?.['required']">Internet speed is required.</ng-container>
+                <ng-container *ngIf="f['internetSpeed'].errors?.['min']">Must be at least 1 Mbps.</ng-container>
+              </span>
+            </div>
+
+            <div class="field" [class.has-error]="isInvalid('preferredTimezone')">
+              <label for="preferredTimezone">Preferred Time Zone <span class="req-star">*</span></label>
+              <div class="select-wrapper">
+                <select id="preferredTimezone" formControlName="preferredTimezone">
+                  <option value="" disabled>Select your time zone</option>
+                  <option *ngFor="let tz of timezones" [value]="tz">{{ tz }}</option>
+                </select>
+                <span class="select-arrow">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <span class="field-error" *ngIf="isInvalid('preferredTimezone')">Please select a time zone.</span>
+            </div>
+
+            <div class="field" [class.has-error]="isInvalid('availableStartDate')">
+              <label for="availableStartDate">Available Start Date <span class="req-star">*</span></label>
+              <input id="availableStartDate" type="date" formControlName="availableStartDate">
+              <span class="field-error" *ngIf="isInvalid('availableStartDate')">Start date is required.</span>
+            </div>
+
+            <div class="field full">
+              <label class="label-block">Languages Spoken</label>
+              <div class="chip-group">
+                <button type="button" class="chip" *ngFor="let lang of languages"
+                  [class.chip-active]="isLangSelected(lang)"
+                  (click)="toggleLanguage(lang)">
+                  <span class="chip-check" *ngIf="isLangSelected(lang)">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                      <path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  {{ lang }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── SECTION 4: DOCUMENTS ── -->
+        <section class="form-section">
+          <div class="section-label">
+            <span class="section-num">04</span>
+            <div>
+              <h2>Documents</h2>
+              <p>PDF, DOC, DOCX, JPG, or PNG — max 5 MB each</p>
+            </div>
+          </div>
+
+          <div class="fields-grid">
+
+            <!-- Resume -->
+            <div class="field full upload-field" [class.has-error]="resumeError && (submitted || resumeFile !== null)">
+              <label>Resume / CV <span class="req-star">*</span></label>
+              <div class="upload-zone" *ngIf="!resumeFile" (click)="resumeInput.click()" (dragover)="$event.preventDefault()" (drop)="$event.preventDefault(); onFileChange($event, 'resume')">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 4v16M10 10l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M6 22v4h20v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>Click to upload or drag & drop</span>
+                <span class="upload-hint">PDF, DOC, DOCX up to 5 MB</span>
+                <input #resumeInput type="file" accept=".pdf,.doc,.docx" (change)="onFileChange($event, 'resume')" style="display:none">
+              </div>
+              <div class="file-preview" *ngIf="resumeFile">
+                <div class="file-info">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" fill="#e0e7ff"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#4f46e5" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <div>
+                    <span class="file-name">{{ resumeFile.name }}</span>
+                    <span class="file-size">{{ formatBytes(resumeFile.size) }}</span>
+                  </div>
+                </div>
+                <button type="button" class="remove-file" (click)="removeFile('resume')" aria-label="Remove resume">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <span class="field-error" *ngIf="resumeError">{{ resumeError }}</span>
+            </div>
+
+            <!-- Passport -->
+            <div class="field upload-field" [class.has-error]="passportError && (submitted || passportFile !== null)">
+              <label>Passport Copy <span class="req-star">*</span></label>
+              <div class="upload-zone" *ngIf="!passportFile" (click)="passportInput.click()">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 4v16M10 10l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M6 22v4h20v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>Click to upload</span>
+                <span class="upload-hint">PDF, JPG, or PNG up to 5 MB</span>
+                <input #passportInput type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="onFileChange($event, 'passport')" style="display:none">
+              </div>
+              <div class="file-preview" *ngIf="passportFile">
+                <div class="file-info">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" fill="#d1fae5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#059669" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <div>
+                    <span class="file-name">{{ passportFile.name }}</span>
+                    <span class="file-size">{{ formatBytes(passportFile.size) }}</span>
+                  </div>
+                </div>
+                <button type="button" class="remove-file" (click)="removeFile('passport')" aria-label="Remove passport">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <span class="field-error" *ngIf="passportError">{{ passportError }}</span>
+            </div>
+
+            <!-- Degree -->
+            <div class="field upload-field" [class.has-error]="degreeError && (submitted || degreeFile !== null)">
+              <label>Degree Certificate <span class="req-star">*</span></label>
+              <div class="upload-zone" *ngIf="!degreeFile" (click)="degreeInput.click()">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 4v16M10 10l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M6 22v4h20v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>Click to upload</span>
+                <span class="upload-hint">PDF, JPG, or PNG up to 5 MB</span>
+                <input #degreeInput type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="onFileChange($event, 'degree')" style="display:none">
+              </div>
+              <div class="file-preview" *ngIf="degreeFile">
+                <div class="file-info">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" fill="#fef3c7"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#d97706" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <div>
+                    <span class="file-name">{{ degreeFile.name }}</span>
+                    <span class="file-size">{{ formatBytes(degreeFile.size) }}</span>
+                  </div>
+                </div>
+                <button type="button" class="remove-file" (click)="removeFile('degree')" aria-label="Remove degree">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <span class="field-error" *ngIf="degreeError">{{ degreeError }}</span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ── SECTION 5: ADDITIONAL QUESTIONS ── -->
+        <section class="form-section">
+          <div class="section-label">
+            <span class="section-num">05</span>
+            <div>
+              <h2>Additional Questions</h2>
+              <p>Help us understand your motivations</p>
+            </div>
+          </div>
+
+          <div class="fields-grid">
+            <div class="field full" [class.has-error]="isInvalid('whyPosition')">
+              <label for="whyPosition">Why do you want this position? <span class="req-star">*</span></label>
+              <textarea id="whyPosition" formControlName="whyPosition" rows="5" placeholder="Tell us about your motivation, how your experience aligns, and what you hope to achieve in this role... (minimum 50 characters)"></textarea>
+              <div class="field-meta">
+                <span class="field-error" *ngIf="isInvalid('whyPosition')">
+                  <ng-container *ngIf="f['whyPosition'].errors?.['required']">This field is required.</ng-container>
+                  <ng-container *ngIf="f['whyPosition'].errors?.['minlength']">Minimum 50 characters required.</ng-container>
+                </span>
+                <span class="char-count">{{ form.get('whyPosition')?.value?.length || 0 }} chars</span>
+              </div>
+            </div>
+
+            <div class="field" [class.has-error]="isInvalid('expectedSalary')">
+              <label for="expectedSalary">Expected Annual Salary <span class="req-star">*</span> <span class="label-hint">USD</span></label>
+              <input id="expectedSalary" type="number" formControlName="expectedSalary" placeholder="e.g. 60000" min="1">
+              <span class="field-error" *ngIf="isInvalid('expectedSalary')">
+                <ng-container *ngIf="f['expectedSalary'].errors?.['required']">Salary expectation is required.</ng-container>
+                <ng-container *ngIf="f['expectedSalary'].errors?.['min']">Enter a valid salary amount.</ng-container>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── DECLARATION + SUBMIT ── -->
+        <section class="form-section form-section--footer">
+          <div class="declaration-block" [class.has-error]="isInvalid('declaration')">
+            <label class="checkbox-option">
+              <input type="checkbox" formControlName="declaration">
+              <span class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span>I declare that all information provided in this application is true, complete, and accurate to the best of my knowledge. I understand that any false statements may disqualify my application.</span>
+            </label>
+            <span class="field-error" *ngIf="isInvalid('declaration')">You must accept the declaration to continue.</span>
+          </div>
+
+          <div class="submit-row">
+            <p class="submit-note" *ngIf="submitted && form.invalid">Please review the errors above before submitting.</p>
+            <button type="submit" class="btn-submit">
+              <span>Submit Application</span>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+      </form>
+    </main>
+  </div>
+</div>
